@@ -47,6 +47,11 @@ jobs:
             "build-tools;36.0.0" \
             "ndk;29.0.14206865" \
             "$CMAKE_PKG"
+          PLAT37=$("$SDKMANAGER" --include_obsolete --channel=3 --list | grep -oE 'platforms;android-37[^ ]*' | head -n 1 || true)
+          if [ -n "$PLAT37" ]; then
+            echo "Installing $PLAT37"
+            "$SDKMANAGER" --channel=3 "$PLAT37" || true
+          fi
 
       - name: Prepare API_KEYS and release keystore
         env:
