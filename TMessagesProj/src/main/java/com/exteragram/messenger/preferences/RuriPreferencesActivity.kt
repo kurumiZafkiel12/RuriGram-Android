@@ -188,7 +188,7 @@ class RuriPreferencesActivity : BasePreferencesActivity() {
             editText,
             LayoutHelper.createFrame(
                 LayoutHelper.MATCH_PARENT,
-                LayoutHelper.WRAP_CONTENT,
+                LayoutHelper.WRAP_CONTENT.toFloat(),
                 Gravity.TOP,
                 20f,
                 8f,
