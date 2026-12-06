@@ -61,9 +61,10 @@ jobs:
           mkdir -p TMessagesProj/config
           if [ ! -f TMessagesProj/config/exteraGram.jks ]; then
             keytool -genkeypair -v \
+              -storetype PKCS12 \
               -keystore TMessagesProj/config/exteraGram.jks \
-              -storepass rurigram_ci_store \
-              -keypass rurigram_ci_key \
+              -storepass rurigram_release_pass \
+              -keypass rurigram_release_pass \
               -alias rurigram \
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=RuriGram, OU=Android, O=RuriGram, L=Tokyo, ST=Tokyo, C=JP"
@@ -72,9 +73,9 @@ jobs:
           APP_ID=${RURIGRAM_API_ID}
           APP_HASH="${RURIGRAM_API_HASH}"
           MAPS_V2_API=
-          SIGNING_KEY_STORE_PASSWORD=rurigram_ci_store
+          SIGNING_KEY_STORE_PASSWORD=rurigram_release_pass
           SIGNING_KEY_ALIAS=rurigram
-          SIGNING_KEY_PASSWORD=rurigram_ci_key
+          SIGNING_KEY_PASSWORD=rurigram_release_pass
           EOF
 
       - name: Build liteArm64Release APK
