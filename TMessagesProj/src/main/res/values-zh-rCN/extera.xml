@@ -10,7 +10,7 @@
 
 -->
 <resources>
-    <string name="Preferences">exteraGram 设置</string>
+    <string name="Preferences">RuriGram 设置</string>
     <!-- Main Menu -->
     <string name="Links">链接</string>
     <string name="Crowdin">翻译</string>
@@ -666,8 +666,8 @@
     <!-- Settings Management -->
     <string name="DeleteAccount">删除帐户</string>
     <string name="ResetSettings">重置设置</string>
-    <string name="ResetPreferences">**exteraGram** 设置已重置。</string>
-    <string name="ResetPreferencesInfo">您确定要重置 **所有的** exteraGram 设置至默认状态吗？</string>
+    <string name="ResetPreferences">**RuriGram** 设置已重置。</string>
+    <string name="ResetPreferencesInfo">您确定要重置 **所有的** RuriGram 设置至默认状态吗？</string>
     <!-- Donates -->
     <string name="SupportDevelopment">支持开发</string>
     <string name="SupportDevelopmentInfo">通过支持项目，您不仅可以为其开发做出贡献，还可以获得独特的徽章。</string>

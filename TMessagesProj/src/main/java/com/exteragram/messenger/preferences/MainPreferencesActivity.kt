@@ -46,22 +46,18 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
 
     enum class PreferenceItem {
         HEADER_CELL,
+        RURI_CATEGORY,
         GENERAL_CATEGORY,
         APPEARANCE_CATEGORY,
         CHATS_CATEGORY,
         PLUGINS_CATEGORY,
         OTHER_CATEGORY,
-        CHANNEL,
-        FORUM,
-        CROWDIN,
-        COMMUNITY,
         SOURCE_CODE;
 
         val id: Int = ordinal + 1
     }
 
     private lateinit var headerSettingsCell: HeaderSettingsCell
-    private var communityRequested = false
 
     override fun getTitle(): String = getString(R.string.Preferences)
     override fun needHideTitle(): Boolean = true
@@ -80,7 +76,6 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         headerSettingsCell = HeaderSettingsCell(context)
         fragmentView = super.createView(context)
         if (parentLayout?.isRightLayout == true) actionBar.setBackButtonImage(R.drawable.ic_ab_close)
-        requestCommunity()
         return fragmentView
     }
 
@@ -88,6 +83,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         items.add(UItem.asCustomShadow(headerSettingsCell, 198).setId(PreferenceItem.HEADER_CELL.id))
 
         items.add(UItem.asHeader(getString(R.string.Categories)))
+        items.add(uButton(PreferenceItem.RURI_CATEGORY, "RuriGram 专属功能与液态玻璃", R.drawable.msg_secret, value = "隐身 / 防撤回 / 玻璃", linkAlias = "rurigram"))
         items.add(uButton(PreferenceItem.GENERAL_CATEGORY, getString(R.string.General), R.drawable.msg_media, linkAlias = "general"))
         items.add(uButton(PreferenceItem.APPEARANCE_CATEGORY, getString(R.string.Appearance), R.drawable.msg_theme, linkAlias = "appearance"))
         items.add(uButton(PreferenceItem.CHATS_CATEGORY, getString(R.string.SearchAllChatsShort), R.drawable.msg_discussion, linkAlias = "chats"))
@@ -96,19 +92,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.Links)))
-        val community = findCommunity()
-        val linkedPeers = community?.let { messagesController.getChatFull(it.id)?.linked_peers }
-        val chat = community ?: findChannel()
-        val title = chat?.title ?: getString(R.string.exteraAppName)
-        val subtitle = if (linkedPeers.isNullOrEmpty()) "@$CHANNEL_USERNAME · @$FORUM_USERNAME" else formatPluralString("CommunityWithChats", linkedPeers.size)
-        items.add(
-            CommunityCardCell.Factory.of(PreferenceItem.COMMUNITY.id, chat, title, subtitle)
-                .setLinkAlias("community", this)
-                .setLinkAlias("channel", this)
-                .setLinkAlias("chat", this)
-        )
-        items.add(uButton(PreferenceItem.CROWDIN, getString(R.string.Crowdin), R.drawable.msg_translate, "Crowdin", linkAlias = "crowdin"))
-        items.add(uButton(PreferenceItem.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_delete, "GitHub", showDivider = false, linkAlias = "sourceCode"))
+        items.add(uButton(PreferenceItem.SOURCE_CODE, "RuriGram 开源仓库", R.drawable.msg_link, "GitHub", showDivider = false, linkAlias = "sourceCode"))
         items.add(UItem.asShadow())
     }
 
@@ -117,23 +101,13 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         val clickedItem = PreferenceItem.entries[item.id - 1]
         when (clickedItem) {
             PreferenceItem.HEADER_CELL -> if (!BuildVars.PM_BUILD) (parentActivity as? LaunchActivity)?.checkAppUpdate(true)
+            PreferenceItem.RURI_CATEGORY -> presentFragment(RuriPreferencesActivity())
             PreferenceItem.GENERAL_CATEGORY -> presentFragment(GeneralPreferencesActivity())
             PreferenceItem.APPEARANCE_CATEGORY -> presentFragment(AppearancePreferencesActivity())
             PreferenceItem.CHATS_CATEGORY -> presentFragment(ChatsPreferencesActivity())
             PreferenceItem.PLUGINS_CATEGORY -> presentFragment(PluginsActivity())
             PreferenceItem.OTHER_CATEGORY -> presentFragment(OtherPreferencesActivity())
-            PreferenceItem.CHANNEL -> messagesController.openByUserName(CHANNEL_USERNAME, this, 1)
-            PreferenceItem.FORUM -> messagesController.openByUserName(FORUM_USERNAME, this, 1)
-            PreferenceItem.COMMUNITY -> {
-                val community = findCommunity()
-                if (community != null) {
-                    showDialog(CommunitySheet(this, community.id))
-                } else {
-                    showCommunityOptions(view)
-                }
-            }
-            PreferenceItem.CROWDIN -> Browser.openUrl(parentActivity, "https://crowdin.com/project/exteralocales")
-            PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, "https://github.com/exteraSquad/exteraGram")
+            PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, "https://github.com/kurumiZafkiel12/RuriGram-Android")
         }
     }
 
@@ -150,78 +124,8 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
     }
 
     override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
-        if (id != NotificationCenter.chatInfoDidLoad) return
-        val chatFull = args.getOrNull(0) as? TLRPC.ChatFull ?: return
-        val source = findChat(COMMUNITY_SOURCE_USERNAME) ?: return
-        if (chatFull.id == source.id || chatFull.id == source.linked_community_id) {
-            findCommunity()?.let { if (chatFull.id == source.id) loadCommunityInfo(it) }
-            listView.adapter?.update(true)
-        }
-    }
-
-    private fun showCommunityOptions(view: View) {
-        ItemOptions.makeOptions(this, view).apply {
-            add(R.drawable.msg_channel, getString(R.string.ProfileChannel)) {
-                messagesController.openByUserName(CHANNEL_USERNAME, this@MainPreferencesActivity, 1)
-            }
-            add(R.drawable.msg_groups, getString(R.string.SearchAllChatsShort)) {
-                messagesController.openByUserName(FORUM_USERNAME, this@MainPreferencesActivity, 1)
-            }
-            setScrimViewBackground(listView.getClipBackground(view))
-            setDismissOnMoveOutside(true)
-            show()
-        }
-    }
-
-    private fun findChat(username: String): TLRPC.Chat? = messagesController.getUserOrChat(username) as? TLRPC.Chat
-
-    private fun findChannel(): TLRPC.Chat? = findChat(CHANNEL_USERNAME)
-
-    private fun findCommunity(): TLRPC.Chat? =
-        findChat(COMMUNITY_SOURCE_USERNAME)?.linked_community_id?.takeIf { it != 0L }?.let(messagesController::getChat)
-
-    private fun requestCommunity() {
-        if (communityRequested) return
-        communityRequested = true
-        if (findChannel() == null) {
-            messagesController.userNameResolver.resolve(CHANNEL_USERNAME) { _ ->
-                if (findChannel() != null) listView.adapter?.update(true)
-            }
-        }
-        val source = findChat(COMMUNITY_SOURCE_USERNAME)
-        if (source != null) {
-            requestCommunity(source)
-            return
-        }
-        messagesController.userNameResolver.resolve(COMMUNITY_SOURCE_USERNAME) { _ ->
-            val resolved = findChat(COMMUNITY_SOURCE_USERNAME) ?: return@resolve
-            requestCommunity(resolved)
-            listView.adapter?.update(true)
-        }
-    }
-
-    private fun requestCommunity(source: TLRPC.Chat) {
-        if (source.linked_community_id == 0L) return
-        val community = messagesController.getChat(source.linked_community_id)
-        if (community == null) {
-            messagesController.loadFullChat(source.id, classGuid, false)
-        } else {
-            loadCommunityInfo(community)
-        }
-    }
-
-    private fun loadCommunityInfo(community: TLRPC.Chat) {
-        if (messagesController.getChatFull(community.id) == null) {
-            messagesController.loadFullChat(community.id, classGuid, false)
-        }
     }
 
     override fun getListTopPadding(topInset: Int): Int =
         topInset + ActionBar.getCurrentActionBarHeight() - AndroidUtilities.dp(20f)
-
-    private companion object {
-        const val CHANNEL_USERNAME = "exteraGram"
-        const val FORUM_USERNAME = "exteraForum"
-        const val COMMUNITY_SOURCE_USERNAME = "exteraDevLog"
-    }
 }

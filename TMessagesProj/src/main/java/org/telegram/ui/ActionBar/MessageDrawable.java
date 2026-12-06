@@ -37,6 +37,9 @@ public class MessageDrawable extends Drawable {
     private int currentBackgroundHeight;
     public Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Paint selectedPaint;
+    private Paint ruriGlassRimPaint;
+    private int ruriGlassRimLeft, ruriGlassRimTop, ruriGlassRimRight, ruriGlassRimBottom;
+    private boolean ruriGlassRimDark;
     private int currentColor;
     private int colorAlpha = 255;
     private int currentGradientColor1;
@@ -673,17 +676,59 @@ public class MessageDrawable extends Drawable {
             generatePath(path, bounds, padding, rad, smallRad, nearRad, top, drawFullBottom, drawFullTop, paintToUse != null);
         }
 
+        com.exteragram.messenger.rurigram.RuriConfig.ensureLoaded();
+        final boolean ruriGlass = paintToUse == null && !isSelected && com.exteragram.messenger.rurigram.RuriConfig.liquidGlassBubbles;
         if (paintToUse == null && gradientShader == null) {
             if (overrideColor != null) {
                 colorAlpha = Color.alpha(overrideColor);
                 paint.setColor(overrideColor);
             }
             int wasAlpha = paint.getAlpha();
-            paint.setAlpha(colorAlpha * alpha / 255);
+            int targetAlpha = colorAlpha * alpha / 255;
+            if (ruriGlass) {
+                targetAlpha = Math.round(targetAlpha * (isOut ? 0.62f : 0.54f));
+            }
+            paint.setAlpha(targetAlpha);
             canvas.drawPath(path, paint);
             paint.setAlpha(wasAlpha);
         } else {
-            canvas.drawPath(path, p);
+            if (ruriGlass) {
+                int wasAlpha = p.getAlpha();
+                p.setAlpha(Math.round(wasAlpha * (isOut ? 0.62f : 0.54f)));
+                canvas.drawPath(path, p);
+                p.setAlpha(wasAlpha);
+            } else {
+                canvas.drawPath(path, p);
+            }
+        }
+        if (ruriGlass && bounds.width() > 0 && bounds.height() > 0) {
+            if (ruriGlassRimPaint == null) {
+                ruriGlassRimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                ruriGlassRimPaint.setStyle(Paint.Style.STROKE);
+            }
+            boolean isDark = Theme.isCurrentThemeDark();
+            if (ruriGlassRimPaint.getShader() == null
+                    || ruriGlassRimLeft != bounds.left || ruriGlassRimTop != bounds.top
+                    || ruriGlassRimRight != bounds.right || ruriGlassRimBottom != bounds.bottom
+                    || ruriGlassRimDark != isDark) {
+                ruriGlassRimLeft = bounds.left;
+                ruriGlassRimTop = bounds.top;
+                ruriGlassRimRight = bounds.right;
+                ruriGlassRimBottom = bounds.bottom;
+                ruriGlassRimDark = isDark;
+                ruriGlassRimPaint.setStrokeWidth(AndroidUtilities.dpf2(1.25f));
+                int topSpec = isDark ? Color.argb(175, 255, 255, 255) : Color.argb(215, 255, 255, 255);
+                int midSpec = isDark ? Color.argb(56, 255, 255, 255) : Color.argb(82, 255, 255, 255);
+                int botSpec = isDark ? Color.argb(115, 255, 255, 255) : Color.argb(150, 255, 255, 255);
+                ruriGlassRimPaint.setShader(new LinearGradient(
+                        bounds.left, bounds.top, bounds.right, bounds.bottom,
+                        new int[]{topSpec, midSpec, botSpec},
+                        new float[]{0f, 0.52f, 1f},
+                        Shader.TileMode.CLAMP
+                ));
+            }
+            ruriGlassRimPaint.setAlpha(alpha);
+            canvas.drawPath(path, ruriGlassRimPaint);
         }
         if (gradientShader != null && isSelected && paintToUse == null) {
             int color = getColor(Theme.key_chat_outBubbleGradientSelectedOverlay);

@@ -16730,6 +16730,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             }
             currentTimeString = SpannableStringBuilder.valueOf(repeatString);
         }
+        if (com.exteragram.messenger.rurigram.RuriConfig.isDeleted(currentMessageObject.getDialogId(), currentMessageObject.getId())) {
+            currentTimeString = new SpannableStringBuilder(TextUtils.concat("已撤回 · ", currentTimeString));
+        }
         timeTextWidth = timeWidth = (int) Math.ceil(Theme.chat_timePaint.measureText(currentTimeString, 0, currentTimeString == null ? 0 : currentTimeString.length()));
         if (additionalDrawableWidth != 0) {
             timeTextWidth = timeWidth += additionalDrawableWidth;

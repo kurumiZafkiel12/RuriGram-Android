@@ -53,11 +53,11 @@ half4 main(in float2 fragCoord) {
 
   // Subtle iOS 27 dark inner depth ring + 142-degree directional Fresnel specular rim.
   half distIn = max(0.0, -sdRaw);
-  half edgeBand = exp(-pow(distIn / 1.8, 2.0));
-  half darkRing = exp(-pow((distIn - 2.6) / 1.4, 2.0)) * 0.06;
+  half edgeBand = exp(-pow(distIn / 2.0, 2.0));
+  half darkRing = exp(-pow((distIn - 2.8) / 1.4, 2.0)) * 0.08;
   half light1 = max(0.0, -(edgeN.x * 0.55 + edgeN.y * 0.84));
   half light2 = max(0.0,  (edgeN.x * 0.55 + edgeN.y * 0.84));
-  half rimSpec = edgeBand * (light1 * 0.42 + light2 * 0.24 + 0.06);
+  half rimSpec = edgeBand * (light1 * 0.62 + light2 * 0.36 + 0.16);
 
   half4 glassColor = half4(clamp(refracted + half3(rimSpec - darkRing), 0.0, 1.0), baseG.a);
   return srcOver(half4(foreground_color_premultiplied), glassColor);

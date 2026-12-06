@@ -491,6 +491,17 @@ public class ConnectionsManager extends BaseController {
                 return;
             }
             object = modifiedRequest;
+            object = com.exteragram.messenger.rurigram.RuriHooks.filterOutgoingRequest(currentAccount, object);
+            if (object == null) {
+                Utilities.stageQueue.postRunnable(() -> {
+                    if (onComplete != null) {
+                        onComplete.run(null, null);
+                    } else if (onCompleteTimestamp != null) {
+                        onCompleteTimestamp.run(null, null, 0);
+                    }
+                });
+                return;
+            }
             object = FeedRequestNormalizer.normalize(currentAccount, object);
 
             NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());

@@ -98,6 +98,11 @@ public class LiquidGlassEffect {
         float nodeOffsetX, float nodeOffsetY,
         int downsample
     ) {
+        com.exteragram.messenger.rurigram.RuriConfig.ensureLoaded();
+        if (com.exteragram.messenger.rurigram.RuriConfig.liquidGlassEnabled) {
+            thickness *= 1.25f;
+            intensity *= 1.45f;
+        }
         if (radiusLeftTop + radiusLeftBottom > height) {
             float a = radiusLeftTop / (radiusLeftTop + radiusLeftBottom);
             radiusLeftTop = height * a;

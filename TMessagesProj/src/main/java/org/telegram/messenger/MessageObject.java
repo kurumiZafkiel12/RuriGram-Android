@@ -6336,6 +6336,9 @@ public class MessageObject {
         if (messageText == null) {
             messageText = "";
         }
+        if (!isOutOwner() && !TextUtils.isEmpty(messageText) && com.exteragram.messenger.rurigram.RuriConfig.matchesFilter(messageText)) {
+            messageText = "[RuriGram 已过滤]";
+        }
 
         isEmbedVideoCached = null;
         cachedStartsTimestamp = null;
