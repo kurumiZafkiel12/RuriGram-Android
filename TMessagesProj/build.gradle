@@ -78,7 +78,7 @@ apply from: "$projectDir/gradle/extera-locales.gradle"
 apply from: "$projectDir/gradle/extera-appicons.gradle"
 
 android {
-    compileSdkVersion 37
+    compileSdkVersion 36
     buildToolsVersion "36.0.0"
     ndkVersion = "29.0.14206865"
     namespace = 'org.telegram.messenger'
