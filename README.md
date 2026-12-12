@@ -1,4 +1,12 @@
+<div align="center">
+<img src="assets/icon.svg" width="96" alt="RuriGram for Android icon">
+
 # RuriGram for Android
+
+**Liquid Glass Telegram client for Android**
+
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE) ![Android](https://img.shields.io/badge/Android-3DDC84) [![Release](https://img.shields.io/github/v/release/kurumiZafkiel12/RuriGram-Android)](https://github.com/kurumiZafkiel12/RuriGram-Android/releases)
+</div>
 
 [简体中文](README.zh-CN.md) | English
 
